@@ -1,0 +1,77 @@
+# ==========================================
+# Backend: Java / Spring Boot / Maven
+# ==========================================
+backend/target/
+backend/.mvn/timing.properties
+backend/.mvn/wrapper/maven-wrapper.jar
+!backend/.mvn/wrapper/maven-wrapper.properties
+
+# Logs, arquivos temporários e builds avulsos
+*.log
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+hs_err_pid*
+replay_pid*
+
+# ==========================================
+# Frontend: Angular / Node.js / npm
+# ==========================================
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/cache/
+frontend/.angular/
+frontend/tmp/
+frontend/out-tsc/
+frontend/coverage/
+frontend/.nyc_output/
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/pnpm-debug.log*
+frontend/.pnp*
+
+# ==========================================
+# Variáveis de ambiente e segredos
+# ==========================================
+.env
+.env.*
+!.env.example
+*.local
+backend/src/main/resources/application-local.yml
+backend/src/main/resources/application-local.yaml
+backend/src/main/resources/application-local.properties
+backend/src/main/resources/application-secret.*
+
+# ==========================================
+# IDEs e editores (IntelliJ IDEA, VS Code)
+# ==========================================
+.idea/
+backend/.idea/
+frontend/.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+!*.code-workspace
+
+# ==========================================
+# Sistema operacional (Windows / macOS / Linux)
+# ==========================================
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+.DS_Store
+.AppleDouble
+.LSOverride
