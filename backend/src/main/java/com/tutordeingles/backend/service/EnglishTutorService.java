@@ -18,12 +18,19 @@ public class EnglishTutorService {
                 .build();
     }
 
-    public String processMessage(String textMessage) {
+    public String processMessage(String textMessage, String level, String focus) {
         String cleanMessage = textMessage == null ? "" : textMessage.replace("\"", "").trim();
         if (cleanMessage.isEmpty() || !cleanMessage.matches(".*[a-zA-ZÀ-ÿ0-9].*")) {
             return "Não entendi a mensagem. Envie uma frase ou dúvida para praticarmos.";
         }
+
+        String studentLevel = (level == null || level.isBlank()) ? "A2" : level.trim();
+        String studyFocus = (focus == null || focus.isBlank()) ? "grammar" : focus.trim();
+
         return chatClient.prompt()
+                .system(sys -> sys.text("Student level: {level}. Current focus: {focus}.")
+                        .param("level", studentLevel)
+                        .param("focus", studyFocus))
                 .user(cleanMessage)
                 .call()
                 .content();

@@ -1,5 +1,7 @@
 package com.tutordeingles.backend.controller;
 
+import com.tutordeingles.backend.dto.TutorMessageRequest;
+import com.tutordeingles.backend.dto.TutorMessageResponse;
 import com.tutordeingles.backend.service.EnglishTutorService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,8 +16,12 @@ public class EnglishTutorController {
     }
 
     @PostMapping("/message")
-    public ResponseEntity<String> sendMessage(@RequestBody String textMessage) {
-        String responseIA = service.processMessage(textMessage);
-        return ResponseEntity.ok(responseIA);
+    public ResponseEntity<TutorMessageResponse> sendMessage(@RequestBody TutorMessageRequest request) {
+        String reply = service.processMessage(
+                request.message(),
+                request.level(),
+                request.focus()
+        );
+        return ResponseEntity.ok(new TutorMessageResponse(reply));
     }
 }
