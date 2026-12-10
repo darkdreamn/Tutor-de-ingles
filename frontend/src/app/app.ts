@@ -1,8 +1,8 @@
 import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { TutorChat } from './tutor-chat/tutor-chat';
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [ TutorChat],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',

@@ -1,0 +1,34 @@
+<section class="tutor-container">
+    <h1>English Tutor</h1>
+    <div class="group">
+        <span class="group-label">Nível:</span>
+        <div class="options">
+            @for (level of levels; track level) {
+            <button type="button" [class.active]="selectedLevel() === level" (click)="selectLevel(level)">
+                {{level}}
+            </button>
+            }
+        </div>
+    </div>
+
+    <div class="input-area">
+        <textarea rows="4" [(ngModel)]="message" placeholder="Digite uma frase em inglês ou uma dúvida"
+            (keydown.control.enter)="sendMessage()">
+        </textarea>
+        <button type="button" [disabled]="isLoading() || !message.trim()" (click)="sendMessage()">
+            {{isLoading() ? 'Pensando...' : 'Enviar'}}
+        </button>
+    </div>
+
+    @if (isLoading()) {
+    <p class="status">
+        Gerando resposta com o modelo local...
+    </p>
+    }
+    @if (reply()) {
+    <article class="reply-box">
+        <h2>Resposta do Tutor</h2>
+        <p class="reply-text">{{ reply()}}</p>
+    </article>
+    }
+</section>
