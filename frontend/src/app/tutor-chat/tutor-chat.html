@@ -35,8 +35,11 @@
         </div>
 
         <div class="input-area">
-            <textarea id="text-user" rows="2" maxlength="600" [(ngModel)]="message"
-                placeholder="Digite uma frase em inglês ou uma dúvida" (keydown.control.enter)="sendMessage()">
+            <textarea id="text-user" 
+            rows="2" 
+            maxlength="600"                         
+                (keydown.enter)="onEnterKey($event)" [(ngModel)]="message"
+                placeholder="Digite uma frase em inglês ou uma dúvida">
              </textarea>
             <button type="button" class="send" [disabled]="isLoading() || !message.trim()" (click)="sendMessage()">
                 {{isLoading() ? 'Thinking...' : 'Send'}}

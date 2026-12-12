@@ -64,4 +64,20 @@ export class TutorChat {
       }      
     });
   }
+
+  protected onEnterKey(event: Event): void {
+    const keyboardEvent = event as KeyboardEvent;
+
+    if (keyboardEvent.shiftKey || keyboardEvent.isComposing) {
+      return;
+    }
+
+    keyboardEvent.preventDefault();
+
+    if (this.isLoading() || !this.message.trim()){
+      return;
+    }
+
+    this.sendMessage();
+  }
 }
