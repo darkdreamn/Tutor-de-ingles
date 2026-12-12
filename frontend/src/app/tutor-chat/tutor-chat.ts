@@ -12,15 +12,13 @@ import { TutorService } from '../services/tutor-services';
 export class TutorChat {
   private readonly tutorService = inject(TutorService)
 
-  protected readonly levels = ['A2', 'B1', 'C1'];
-  protected readonly focuses = [
-    { value: 'grammar', label: 'Grammar' },
-    { value: 'vocabulary', label: 'Vocabulary' },
-    { value: 'conversation', label: 'Conversation' },
-  ];
+  protected readonly levels = ['A2', 'B1', 'B2', 'C1'];
+  protected readonly themes = ['Dark', 'Light', 'Purple', 'Ocean'];
+  protected readonly focuses = ['Conversation', 'Grammar'];
 
   protected selectedLevel = signal<string>('A2');
-  protected selectedFocus = signal<string>('grammar');
+  protected selectedFocus = signal<string>('Conversation');
+  protected selectedTheme = signal<string>('Dark');
   protected message = '';
   protected reply = signal<string>('');
   protected errorMessage = signal<string>('');
@@ -28,6 +26,10 @@ export class TutorChat {
 
   protected selectLevel(level: string) : void {
     this.selectedLevel.set(level);
+  }
+
+  protected selectTheme(theme: string) : void {
+    this.selectedTheme.set(theme);
   }
 
   protected selectFocus(focus: string) : void {

@@ -1,34 +1,58 @@
-<section class="tutor-container">
-    <h1>English Tutor</h1>
-    <div class="group">
-        <span class="group-label">Nível:</span>
-        <div class="options">
-            @for (level of levels; track level) {
-            <button type="button" [class.active]="selectedLevel() === level" (click)="selectLevel(level)">
-                {{level}}
-            </button>
-            }
+<section class="tutor-container" [class]="selectedTheme().toLowerCase()">
+    <div class="tutor-inner">
+        <h1 class="title">English Tutor</h1>
+        <div class="group line">
+            <div class="group-category">
+                <span class="group-label">Level:</span>
+                <div class="options">
+                    @for (level of levels; track level) {
+                    <button type="button" [class.active]="selectedLevel() === level" (click)="selectLevel(level)">
+                        {{level}}
+                    </button>
+                    }
+                </div>
+            </div>
+            <div class="group-category">
+                <span class="group-label">Focus:</span>
+                <div class="options">
+                    @for (focus of focuses; track focus) {
+                    <button type="button" [class.active]="selectedFocus() === focus" (click)="selectFocus(focus)">
+                        {{focus}}
+                    </button>
+                    }
+                </div>
+            </div>
+            <div class="group-category">
+                <span class="group-label">Theme:</span>
+                <div class="options">
+                    @for (theme of themes; track theme) {
+                    <button type="button" [class.active]="selectedTheme() === theme" (click)="selectTheme(theme)">
+                        {{theme}}
+                    </button>
+                    }
+                </div>
+            </div>
         </div>
-    </div>
 
-    <div class="input-area">
-        <textarea rows="4" [(ngModel)]="message" placeholder="Digite uma frase em inglês ou uma dúvida"
-            (keydown.control.enter)="sendMessage()">
-        </textarea>
-        <button type="button" [disabled]="isLoading() || !message.trim()" (click)="sendMessage()">
-            {{isLoading() ? 'Pensando...' : 'Enviar'}}
-        </button>
-    </div>
+        <div class="input-area">
+            <textarea id="text-user" rows="2" maxlength="600" [(ngModel)]="message"
+                placeholder="Digite uma frase em inglês ou uma dúvida" (keydown.control.enter)="sendMessage()">
+             </textarea>
+            <button type="button" class="send" [disabled]="isLoading() || !message.trim()" (click)="sendMessage()">
+                {{isLoading() ? 'Thinking...' : 'Send'}}
+            </button>
+        </div>
 
-    @if (isLoading()) {
-    <p class="status">
-        Gerando resposta com o modelo local...
-    </p>
-    }
-    @if (reply()) {
-    <article class="reply-box">
-        <h2>Resposta do Tutor</h2>
-        <p class="reply-text">{{ reply()}}</p>
-    </article>
-    }
+        @if (isLoading()) {
+        <p class="status">
+            Gerando resposta com o modelo local...
+        </p>
+        }
+        @if (reply()) {
+        <article class="reply-box">
+            <h2>Resposta do Tutor</h2>
+            <p class="reply-text">{{ reply()}}</p>
+        </article>
+        }
+    </div>
 </section>

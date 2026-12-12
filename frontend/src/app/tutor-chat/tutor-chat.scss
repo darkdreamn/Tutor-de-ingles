@@ -1,45 +1,127 @@
+@use "sass:map";
+
+:host {
+    display: block;
+}
+
+$dark: (
+    primary: #101010,
+    second: #c5c5c5,
+    third: #d1d1d1,
+    hover: #4d4d4d,
+    title: #ababab,
+    text-main: #f6f6f6,
+    border: #8d8d8d,
+    base: #373737
+);
+
+$light: (
+    primary: #e4e4e4,
+    second: #ffffff,
+    third: #ffffff,
+    hover: #dcdcdc,
+    title: #6a6a6a,
+    text-main: #1e1e1e,
+    border: #e1e1e1,
+    base: #fffdec
+);
+
+$purple: (
+    primary: #5d0085,
+    second: #f8d0ff,
+    third: #f7ebff,
+    hover: #9641bb,
+    title: #b54dff,
+    text-main: #f6f6f6,
+    border: #a600d8,
+    base: #3e004d
+);
+
+$ocean: (
+    primary: #005fb3,
+    second: #c8e1ff,
+    third: #ecf8ff,
+    hover: #257cba,
+    title: #0087d5,
+    text-main: #f6f6f6,
+    border: #006cd8,
+    base: #003b65
+);
+
+@mixin apply-theme($theme-map) {
+    --primary: #{map.get($theme-map, "primary")};
+    --second: #{map.get($theme-map, "second")};
+    --third: #{map.get($theme-map, "third")};
+    --hover: #{map.get($theme-map, "hover")};
+    --title: #{map.get($theme-map, "title")};
+    --text-main: #{map.get($theme-map, "text-main")};
+    --border: #{map.get($theme-map, "border")};
+    --base: #{map.get($theme-map, "base")};
+}
+
 .tutor-container {
-    max-width: 720px;
-    margin: 2rem auto;
-    padding: 1.5rem;
+    @include apply-theme($dark);
+    &.light {
+        @include apply-theme($light);
+    }
+    &.purple {
+        @include apply-theme($purple);
+    }
+    &.ocean {
+        @include apply-theme($ocean);
+    }
+
+    min-height: 100dvh;
+    box-sizing: border-box;
+    padding: 0.3rem 1.5rem;
+    background-color: var(--base);
+}
+
+.tutor-inner {
+    max-width: 1100px;
+    margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    margin: 2rem auto;
     font-family:
-        system-ui,
-        -apple-system,
-        sans-serif;
+        cursive;
 
-    h1 {
-        margin: 0;
-        font-size: 1.6rem;
+    .title {
+        margin: 0 0 10px 0;
+        font-size: 1.3rem;
+        color: var(--title);
     }
 }
 
 .group {
     display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+    flex-direction: row;
+    justify-content: space-between;
+
+    .group-category {
+        flex-direction: column;
+    }
 
     .group-label {
         font-size: 0.9rem;
-        font-weight: 600;
-        color: #374151;
+        font-weight: 400;
+        color: var(--text-main);
     }
 
     .options {
         display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
+        flex-wrap: wrap;        
+        margin-top: 5px;
     }
 
     button {
         padding: 0.45rem 0.9rem;
         border: 1px solid #cbd5e1;
-        border-radius: 6px;
-        background: #ffffff;
-        color: #1e293b;
+        border-radius: 0;
+        background-color: var(--third);
+        color: #000000;
         font-size: 0.9rem;
+        font-family: cursive;
         cursor: pointer;
         transition:
             background-color 0.15s ease,
@@ -47,54 +129,75 @@
             color 0.15s ease;
 
         &:hover:not(.active) {
-            background: #f1f5f9;
-            border-color: #94a3b8;
+            background-color: var(--second);
+            border-color: var(--second);
         }
 
         &.active {
-            background: #1d4ed8;
-            border-color: #1d4ed8;
-            color: #ffffff;
-            font-weight: 600;
+            background-color: var(--primary);
+            border-color: var(--primary);
+            color: var(--text-main);
+        }
+
+        &:first-child {
+            border-radius: 16px 0 0 16px;
+        }
+        &:last-child {
+            border-radius: 0 16px 16px 0;
         }
     }
 }
 
-.input-area {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
+.line {
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--primary);
+}
 
-    textarea {
-        width: 100%;
+.input-area {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 2rem);
+    max-width: 1100px;
+    display: flex;
+    align-items: stretch;
+
+    #text-user {
+        flex: 1;
         box-sizing: border-box;
-        padding: 0.75rem;
+        padding: 0.8rem 1.8rem;
         border: 1px solid #cbd5e1;
-        border-radius: 8px;
-        font-family: inherit;
-        font-size: 1rem;
+        border-radius: 30px 0 0 10px;
+        font-family: cursive;
+        font-size: 1.3rem;
         line-height: 1.45;
-        resize: vertical;
+        resize: none;
+        background-color: var(--second);
 
         &:focus {
-            outline: 2px solid #93c5fd;
-            border-color: #1d4ed8;
+            outline: 1px solid var(--hover);
+            border-color: var(--primary);
         }
     }
 
-    > button {
-        align-self: flex-end;
-        padding: 0.6rem 1.25rem;
+    .send {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        padding: 0 1.25rem;
         border: none;
-        border-radius: 8px;
-        background: #1d4ed8;
-        color: #ffffff;
+        border-radius: 0 32px 32px 0;
+        background-color: var(--primary);
+        color: var(--text-main);
         font-size: 0.95rem;
         font-weight: 600;
+        font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
         cursor: pointer;
 
         &:hover:not(:disabled) {
-            background: #1e40af;
+            background: var(--hover);
         }
 
         &:disabled {
