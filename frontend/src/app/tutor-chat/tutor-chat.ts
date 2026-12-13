@@ -37,19 +37,22 @@ export class TutorChat {
   }
 
   protected sendMessage(): void {
-    const trimmed = this.message.trim();
-    if (!trimmed || this.isLoading()) {
+    const text = this.message.trim();
+    if (!text || this.isLoading()) {
       return;
     }
 
     this.isLoading.set(true);
     this.errorMessage.set('');
+    this.message = '';
      
     const payload: TutorMessageRequest = { 
-      message: trimmed,
+      message: text,
       level: this.selectedLevel(),
       focus: this.selectedFocus(),
     };
+
+    this.message = '';
 
     this.tutorService.sendMessage(payload).subscribe({
       next: (res) => {
@@ -60,6 +63,7 @@ export class TutorChat {
         this.errorMessage.set(
           'Não foi possível falar com o tutor. Verifique se o backend e o Ollama estão rodando.'  
         );
+        this.message = text;
         this.isLoading.set(false);
       }      
     });
