@@ -1,7 +1,8 @@
 import { TutorMessageRequest, TutorMessageResponse } from './../models/tutor-model';
-import { Component, inject, signal } from '@angular/core';
+import { Component, ElementRef, effect, viewChild, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TutorService } from '../services/tutor-services';
+import { ChatMessage } from './chat-message.model';
 
 @Component({
   selector: 'app-tutor-chat',
@@ -11,7 +12,10 @@ import { TutorService } from '../services/tutor-services';
 })
 export class TutorChat {
   private readonly tutorService = inject(TutorService)
+  private nextId = 1;
+  private chatFeed = viewChild<ElementRef<HTMLElement>>('chatFeed');
 
+  protected messages = signal<ChatMessage[]>([]);  
   protected readonly levels = ['A2', 'B1', 'B2', 'C1'];
   protected readonly themes = ['Dark', 'Light', 'Purple', 'Ocean'];
   protected readonly focuses = ['Conversation', 'Grammar'];
@@ -23,6 +27,25 @@ export class TutorChat {
   protected reply = signal<string>('');
   protected errorMessage = signal<string>('');
   protected isLoading = signal<boolean>(false);
+
+  constructor() {
+    effect(() => {
+      this.messages();
+      this.isLoading();
+
+      const el = this.chatFeed()?.nativeElement;
+      if (!el) {
+        return;
+      }
+
+      requestAnimationFrame(() => {
+        el.scrollTo({
+          top: el.scrollHeight,
+          behavior: 'smooth',
+        });
+      });
+    });
+  }
 
   protected selectLevel(level: string) : void {
     this.selectedLevel.set(level);
@@ -38,13 +61,20 @@ export class TutorChat {
 
   protected sendMessage(): void {
     const text = this.message.trim();
+
     if (!text || this.isLoading()) {
       return;
     }
 
-    this.isLoading.set(true);
-    this.errorMessage.set('');
-    this.message = '';
+    const userMsg: ChatMessage = {
+      id: this.nextId++,
+      role: 'user',
+      content: text,
+    };
+
+    this.messages.update((list) => [...list, userMsg]);
+    this.isLoading.set(true);    
+    this.errorMessage.set('');   
      
     const payload: TutorMessageRequest = { 
       message: text,
@@ -56,14 +86,19 @@ export class TutorChat {
 
     this.tutorService.sendMessage(payload).subscribe({
       next: (res) => {
-        this.reply.set(res.reply);
+        const assistantMsg: ChatMessage = {
+          id: this.nextId++,
+          role: 'assistant',
+          content: res.reply,
+        };
+        
+        this.messages.update((list) => [...list, assistantMsg]);        
         this.isLoading.set(false);
       },
       error: () => {
         this.errorMessage.set(
           'Não foi possível falar com o tutor. Verifique se o backend e o Ollama estão rodando.'  
-        );
-        this.message = text;
+        );     
         this.isLoading.set(false);
       }      
     });

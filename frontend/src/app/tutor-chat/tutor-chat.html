@@ -1,61 +1,82 @@
 <section class="tutor-container" [class]="selectedTheme().toLowerCase()">
     <div class="tutor-inner">
-        <h1 class="title">English Tutor</h1>
-        <div class="group line">
-            <div class="group-category">
-                <span class="group-label">Level:</span>
-                <div class="options">
-                    @for (level of levels; track level) {
-                    <button type="button" [class.active]="selectedLevel() === level" (click)="selectLevel(level)">
-                        {{level}}
-                    </button>
-                    }
+        <section>
+            <h1 class="title">English Tutor</h1>
+            <div class="group line">
+                <div class="group-category">
+                    <span class="group-label">Level:</span>
+                    <div class="options">
+                        @for (level of levels; track level) {
+                        <button type="button" [class.active]="selectedLevel() === level" (click)="selectLevel(level)">
+                            {{level}}
+                        </button>
+                        }
+                    </div>
+                </div>
+                <div class="group-category">
+                    <span class="group-label">Focus:</span>
+                    <div class="options">
+                        @for (focus of focuses; track focus) {
+                        <button type="button" [class.active]="selectedFocus() === focus" (click)="selectFocus(focus)">
+                            {{focus}}
+                        </button>
+                        }
+                    </div>
+                </div>
+                <div class="group-category">
+                    <span class="group-label">Theme:</span>
+                    <div class="options">
+                        @for (theme of themes; track theme) {
+                        <button type="button" [class.active]="selectedTheme() === theme" (click)="selectTheme(theme)">
+                            {{theme}}
+                        </button>
+                        }
+                    </div>
                 </div>
             </div>
-            <div class="group-category">
-                <span class="group-label">Focus:</span>
-                <div class="options">
-                    @for (focus of focuses; track focus) {
-                    <button type="button" [class.active]="selectedFocus() === focus" (click)="selectFocus(focus)">
-                        {{focus}}
-                    </button>
-                    }
-                </div>
-            </div>
-            <div class="group-category">
-                <span class="group-label">Theme:</span>
-                <div class="options">
-                    @for (theme of themes; track theme) {
-                    <button type="button" [class.active]="selectedTheme() === theme" (click)="selectTheme(theme)">
-                        {{theme}}
-                    </button>
-                    }
-                </div>
-            </div>
-        </div>
+        </section>
 
-        <div class="input-area">
-            <textarea id="text-user" 
-            rows="2" 
-            maxlength="600"                         
-                (keydown.enter)="onEnterKey($event)" [(ngModel)]="message"
-                placeholder="Digite uma frase em inglês ou uma dúvida">
+        <section class="chat-area">
+            @if (isLoading()) {
+            <p class="status">
+                Gerando resposta com o modelo local...
+            </p>
+            }
+
+            <div #chatFeed class="chat-feed">
+                @for (msg of messages(); track msg.id) {
+                <div class="bubble-row" [class.user-row]="msg.role === 'user'"
+                    [class.assistant-row]="msg.role === 'assistant'">
+
+                    <div class="bubble" [class.user-bubble]="msg.role === 'user'"
+                        [class.assistant-bubble]="msg.role === 'assistant'">
+
+                        <span class="role-label">
+                            {{ msg.role === 'user'? 'Você' : 'Tutor' }}
+                        </span>
+                        <p class="bubble-text">{{ msg.content }}</p>
+                    </div>
+                </div>
+                }
+                @if (isLoading()) {
+                <div class="bubble-row assistant-row">
+                    <div class="bubble assistant-bubble typing">
+                        <p class="bubble-text">...</p>
+                    </div>
+                </div>
+                }
+            </div>
+        </section>
+
+        <section>
+            <div class="input-area">
+                <textarea id="text-user" rows="2" maxlength="600" (keydown.enter)="onEnterKey($event)"
+                    [(ngModel)]="message" placeholder="Digite uma frase em inglês ou uma dúvida">
              </textarea>
-            <button type="button" class="send" [disabled]="isLoading() || !message.trim()" (click)="sendMessage()">
-                {{isLoading() ? 'Thinking...' : 'Send'}}
-            </button>
-        </div>
-
-        @if (isLoading()) {
-        <p class="status">
-            Gerando resposta com o modelo local...
-        </p>
-        }
-        @if (reply()) {
-        <article class="reply-box">
-            <h2>Resposta do Tutor</h2>
-            <p class="reply-text">{{ reply()}}</p>
-        </article>
-        }
+                <button type="button" class="send" [disabled]="isLoading() || !message.trim()" (click)="sendMessage()">
+                    {{isLoading() ? 'Thinking...' : 'Send'}}
+                </button>
+            </div>
+        </section>
     </div>
 </section>
