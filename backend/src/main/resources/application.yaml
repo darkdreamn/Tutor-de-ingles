@@ -6,6 +6,5 @@ spring:
       base-url: http://localhost:11434
       chat:
         options:
-          model: qwen3:8b
-          temperature: 0.4
-          think: false
+          model: gemma3:4b
+          temperature: 0.5
