@@ -6,8 +6,9 @@
 
 $dark: (
     primary: #101010,
-    second: #c5c5c5,
-    third: #d1d1d1,
+    second: #d6d6d6,
+    third: #e3e3e3,
+    fourth: #111111,
     hover: #4d4d4d,
     title: #ababab,
     text-main: #f6f6f6,
@@ -19,17 +20,19 @@ $light: (
     primary: #e4e4e4,
     second: #ffffff,
     third: #ffffff,
+    fourth: #fbfbfb,
     hover: #dcdcdc,
     title: #6a6a6a,
     text-main: #1e1e1e,
     border: #e1e1e1,
-    base: #fffdec
+    base: #ffffff
 );
 
 $purple: (
     primary: #5d0085,
     second: #f8d0ff,
     third: #f7ebff,
+    fourth: #270043,
     hover: #9641bb,
     title: #b54dff,
     text-main: #f6f6f6,
@@ -41,8 +44,9 @@ $ocean: (
     primary: #005fb3,
     second: #c8e1ff,
     third: #ecf8ff,
+    fourth: #00213e,
     hover: #257cba,
-    title: #0087d5,
+    title: #17aaff,
     text-main: #f6f6f6,
     border: #006cd8,
     base: #003b65
@@ -52,6 +56,7 @@ $ocean: (
     --primary: #{map.get($theme-map, "primary")};
     --second: #{map.get($theme-map, "second")};
     --third: #{map.get($theme-map, "third")};
+    --fourth: #{map.get($theme-map, "fourth")};
     --hover: #{map.get($theme-map, "hover")};
     --title: #{map.get($theme-map, "title")};
     --text-main: #{map.get($theme-map, "text-main")};
@@ -91,8 +96,11 @@ $ocean: (
     font-family: cursive;
 
     .title {
+        font-family: BitcountGridDouble;
+        font-weight: 300;
         margin: 0 0 10px 0;
-        font-size: 1.3rem;
+        font-size: 1.6rem;
+        letter-spacing: 1px;
         color: var(--title);
     }
 }
@@ -108,6 +116,7 @@ $ocean: (
 
     .group-label {
         font-size: 0.9rem;
+        font-family: CommissionerRegular;
         font-weight: 400;
         color: var(--text-main);
     }
@@ -119,13 +128,14 @@ $ocean: (
     }
 
     button {
-        padding: 0.45rem 0.9rem;
+        padding: 0.45rem 1rem 0.5rem;
         border: 1px solid #cbd5e1;
         border-radius: 0;
         background-color: var(--third);
         color: #000000;
         font-size: 0.9rem;
-        font-family: cursive;
+        font-family: CommissionerMedium;
+        font-weight: 500;
         cursor: pointer;
         transition:
             background-color 0.15s ease,
@@ -149,6 +159,9 @@ $ocean: (
         &:last-child {
             border-radius: 0 16px 16px 0;
         }
+        &:only-child {
+            border-radius: 16px;
+        }        
     }
 }
 
@@ -213,7 +226,6 @@ $ocean: (
     max-width: min(80%, 640px);
     padding: 0.75rem 1rem;
     border-radius: 16px;
-    border: 1px solid var(--border);
 
     .role-label {
         display: block;
@@ -226,18 +238,23 @@ $ocean: (
         margin: 0;
         white-space: pre-line;
         line-height: 1.5;
+        font-family: NunitoLight;
+        font-weight: 300;
+        font-size: 1.3rem;
     }
 }
 
 .user-bubble {
+    border: 1px solid var(--hover);
     background-color: var(--primary);
     color: var(--text-main);
     border-bottom-right-radius: 4px;
 }
 
 .assistant-bubble {
-    background-color: var(--third);
-    color: #1e1e1e;
+    border: 1px solid var(--fourth);
+    background-color: var(--fourth);
+    color: var(--text-main);
     border-bottom-left-radius: 4px;
 }
 
@@ -254,12 +271,13 @@ $ocean: (
     #text-user {
         flex: 1;
         box-sizing: border-box;
-        padding: 0.8rem 1.8rem;
+        padding: 0.9rem 1.8rem;
         border: 1px solid #cbd5e1;
         border-radius: 30px 0 0 10px;
-        font-family: cursive;
-        font-size: 1.3rem;
-        line-height: 1.45;
+        font-family: NunitoRegular;
+        font-weight: 400;
+        font-size: 1.4rem;
+        line-height: 1.1;
         resize: none;
         background-color: var(--second);
 
@@ -280,9 +298,8 @@ $ocean: (
         background-color: var(--primary);
         color: var(--text-main);
         font-size: 0.95rem;
-        font-weight: 600;
-        font-family:
-            "Lucida Sans", "Lucida Sans Regular", "Lucida Grande", "Lucida Sans Unicode", Geneva, Verdana, sans-serif;
+        font-family: CommissionerMedium;
+        font-weight: 500;
         cursor: pointer;
 
         &:hover:not(:disabled) {

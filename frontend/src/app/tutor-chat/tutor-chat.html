@@ -82,7 +82,7 @@
                     [(ngModel)]="message" placeholder="Digite uma frase em inglês ou uma dúvida">
              </textarea>
                 <button type="button" class="send" [disabled]="isLoading() || !message.trim()" (click)="sendMessage()">
-                    {{isLoading() ? 'Thinking...' : 'Send'}}
+                    {{isLoading() ? 'Wait...' : 'Send'}}
                 </button>
             </div>
         </section>
