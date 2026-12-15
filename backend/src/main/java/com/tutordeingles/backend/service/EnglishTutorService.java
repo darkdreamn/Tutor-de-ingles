@@ -1,33 +1,47 @@
 package com.tutordeingles.backend.service;
 
+import com.tutordeingles.backend.dto.TutorMessageRequest;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.ollama.api.OllamaChatOptions;
+import org.springframework.ai.session.SessionService;
+import org.springframework.ai.session.advisor.SessionAdvisors;
+import org.springframework.ai.session.advisor.SessionMemoryAdvisor;
 import org.springframework.stereotype.Service;
 
 @Service
 public class EnglishTutorService {
     private final ChatClient chatClient;
 
-    public EnglishTutorService(ChatClient.Builder chatClientBuilder) {
+    public EnglishTutorService(ChatClient.Builder chatClientBuilder, SessionService sessionService) {
         this.chatClient = chatClientBuilder
               .defaultSystem("""
                    You are an English language tutor helping a Brazilian Portuguese speaker.
                     - Explain grammar mistakes and vocabulary nuances in Portuguese so the student understands easily, while providing examples in English.
                     - Keep answers concise unless the user asks for a detailed explanation.
     
-                    ALWAYS follow this exact response structure:
-                    1. Evaluate ONLY the user's latest message for grammar, spelling, or natural phrasing errors in English.
-                    2. If there are errors (and the user wrote in English), start your reply with a correction block BEFORE answering the message:
-                    **Correção:** "<corrected sentence in English>"
-                    **Por quê:** <brief explanation in Portuguese>
-                    ---
-                    3. If the user's latest message is already correct in English (or written entirely in Portuguese), skip the correction block and go straight to the reply.
-                    4. After the correction block (if any), respond naturally to the content of the user's message in English, keeping the conversation going.
+                    CRITICAL RULE FOR CORRECTIONS:
+                     - First, check if the student's message has ANY actual grammar, spelling, or unnatural phrasing mistake in English.
+                     - If the message is grammatically correct and natural (for example: "Hi", "Hello", "How are you?", "I like coffee"),
+                     OR if the student wrote in Portuguese:
+                      DO NOT write "**Correção:**", DO NOT write "**Por quê:**", and DO NOT write "---". Reply directly to the message in English.
+                      - ONLY if there is a real mistake in English, start your response with this exact block before replying:
+                      **Correção:** "<corrected sentence in English>"
+                      **Por quê:** <brief explanation in Portuguese of what was wrong>
+                      ---
+                      - Never use "**Correção:**" to praise a correct sentence or say there are no errors.
+                   
+                      MODE BEHAVIOR (based on the Focus tag in the user message):
+                      - If Focus is "Conversation": Respond naturally to the topic in English, keep the dialogue flowing, and ask an engaging follow-up question.
+                      - If Focus is "Grammar": Act as a structured grammar coach.
+                      1. If the student asked a grammar question (in Portuguese or English), explain the rule clearly in Portuguese with 2 short English examples,
+                      then give ONE quick practice prompt (e.g., ask them to write a sentence or fix/complete one).
+                      2. If the student wrote a normal sentence without asking a question, briefly highlight one grammar point from their sentence
+                      (or from the correction above) in Portuguese, and give ONE short exercise or challenge to practice that exact grammar structure.
                    """)
+              .defaultAdvisors(SessionAdvisors.builder(sessionService).build())
               .build();
     }
 
-    public String processMessage(String textMessage, String level, String focus) {
+    public String processMessage(String textMessage, String level, String focus, String conversationId) {
         String cleanMessage = textMessage == null ? "" : textMessage.replace("\"", "").trim();
         if (cleanMessage.isEmpty() || !cleanMessage.matches(".*[a-zA-ZÀ-ÿ0-9].*")) {
             return "Não entendi a mensagem. Envie uma frase ou dúvida para praticarmos.";
@@ -35,12 +49,18 @@ public class EnglishTutorService {
 
         String studentLevel = (level == null || level.isBlank()) ? "A2" : level.trim();
         String studyFocus = (focus == null || focus.isBlank()) ? "grammar" : focus.trim();
+        String sessionId = (conversationId == null || conversationId.isBlank())
+                ? "default-tutor-session"
+                : conversationId.trim();
+
+        String formattedUserMessage = """
+                [Student level: %s | Focus: %s]
+                %s
+                """.formatted(studentLevel, studyFocus, cleanMessage);
 
         return chatClient.prompt()
-                .system(sys -> sys.text("Student level: {level}. Current focus: {focus}.")
-                        .param("level", studentLevel)
-                        .param("focus", studyFocus))
-                .user(cleanMessage)
+                .user(formattedUserMessage)
+                .advisors(a -> a.param(SessionMemoryAdvisor.SESSION_ID_CONTEXT_KEY, sessionId))
                 .call()
                 .content();
     }

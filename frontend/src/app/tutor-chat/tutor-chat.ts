@@ -1,4 +1,4 @@
-import { TutorMessageRequest, TutorMessageResponse } from './../models/tutor-model';
+import { TutorMessageRequest } from './../models/tutor-model';
 import { Component, ElementRef, effect, viewChild, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TutorService } from '../services/tutor-services';
@@ -7,6 +7,7 @@ import { ChatMessage } from './chat-message.model';
 @Component({
   selector: 'app-tutor-chat',
   imports: [FormsModule],
+  standalone: true,
   templateUrl: './tutor-chat.html',
   styleUrl: './tutor-chat.scss',
 })
@@ -22,11 +23,12 @@ export class TutorChat {
 
   protected selectedLevel = signal<string>('A2');
   protected selectedFocus = signal<string>('Conversation');
-  protected selectedTheme = signal<string>('Dark');
+  protected selectedTheme = signal<string>('Ocean');
   protected message = '';
   protected reply = signal<string>('');
   protected errorMessage = signal<string>('');
   protected isLoading = signal<boolean>(false);
+  protected conversationId = signal<string>(crypto.randomUUID());
 
   constructor() {
     effect(() => {
@@ -45,6 +47,14 @@ export class TutorChat {
         });
       });
     });
+  }
+
+  protected startNewConversation(): void {
+    this.conversationId.set(crypto.randomUUID());
+    this.messages.set([]);
+    this.isLoading.set(false);
+    this.reply.set('');
+    this.errorMessage.set('');
   }
 
   protected selectLevel(level: string) : void {
@@ -80,10 +90,9 @@ export class TutorChat {
       message: text,
       level: this.selectedLevel(),
       focus: this.selectedFocus(),
+      conversationId: this.conversationId(),
     };
-
-    this.message = '';
-
+    
     this.tutorService.sendMessage(payload).subscribe({
       next: (res) => {
         const assistantMsg: ChatMessage = {
@@ -102,6 +111,7 @@ export class TutorChat {
         this.isLoading.set(false);
       }      
     });
+    this.message = '';
   }
 
   protected onEnterKey(event: Event): void {

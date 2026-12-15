@@ -3,5 +3,6 @@ package com.tutordeingles.backend.dto;
 public record TutorMessageRequest(
         String message,
         String level,
-        String focus
+        String focus,
+        String conversationId
 ) {}

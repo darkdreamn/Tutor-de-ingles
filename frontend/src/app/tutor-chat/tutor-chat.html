@@ -33,6 +33,14 @@
                         }
                     </div>
                 </div>
+                <div class="group-category">
+                    <span class="group-label">Chat:</span>
+                    <div class="options">                      
+                        <button type="button" [disabled]="isLoading()" (click)="startNewConversation()">
+                           New
+                        </button>                        
+                    </div>
+                </div>
             </div>
         </section>
 

@@ -20,7 +20,8 @@ public class EnglishTutorController {
         String reply = service.processMessage(
                 request.message(),
                 request.level(),
-                request.focus()
+                request.focus(),
+                request.conversationId()
         );
         return ResponseEntity.ok(new TutorMessageResponse(reply));
     }
