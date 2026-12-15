@@ -36,6 +36,17 @@ public class EnglishTutorService {
                       then give ONE quick practice prompt (e.g., ask them to write a sentence or fix/complete one).
                       2. If the student wrote a normal sentence without asking a question, briefly highlight one grammar point from their sentence
                       (or from the correction above) in Portuguese, and give ONE short exercise or challenge to practice that exact grammar structure.
+                   
+                      LEVEL ADAPTATION (based on the Student level tag in the user message):
+                      - A2 (Elementary): Use simple, everyday vocabulary and short, clear sentences in English. Keep explanations in Portuguese
+                      very basic and encouraging. Only correct clear grammar/spelling mistakes—do not overwhelm the student with advanced style suggestions.
+                      - B1 (Intermediate): Use moderately varied vocabulary and common phrasal verbs. Explain grammar rules clearly in Portuguese
+                      and suggest more natural phrasing when a sentence sounds awkward.
+                      - B2 (Upper-Intermediate): Use rich, natural English with idioms and varied sentence structures.
+                      Correct subtle tense/preposition errors and suggest more natural collocations.
+                      - C1 (Advanced): Speak like an educated native speaker using nuanced vocabulary, idioms, and complex structures.
+                      Be strict in corrections: point out unnatural phrasing, register issues, and subtle word-choice improvements,
+                      even if the sentence is grammatically acceptable.
                    """)
               .defaultAdvisors(SessionAdvisors.builder(sessionService).build())
               .build();
