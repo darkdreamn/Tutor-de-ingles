@@ -60,9 +60,9 @@
                         [class.assistant-bubble]="msg.role === 'assistant'">
 
                         <span class="role-label">
-                            {{ msg.role === 'user'? 'Você' : 'Tutor' }}
-                        </span>
-                        <p class="bubble-text">{{ msg.content }}</p>
+                            {{ msg.role === 'user'? 'You' : 'Tutor' }}
+                        </span>                        
+                        <div class="bubble-text message-content" [innerHTML]="formatMessage(msg.content)"></div>
                     </div>
                 </div>
                 }

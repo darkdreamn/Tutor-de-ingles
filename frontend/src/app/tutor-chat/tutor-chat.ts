@@ -3,6 +3,7 @@ import { Component, ElementRef, effect, viewChild, inject, signal } from '@angul
 import { FormsModule } from '@angular/forms';
 import { TutorService } from '../services/tutor-services';
 import { ChatMessage } from './chat-message.model';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-tutor-chat',
@@ -15,8 +16,9 @@ export class TutorChat {
   private readonly tutorService = inject(TutorService)
   private nextId = 1;
   private chatFeed = viewChild<ElementRef<HTMLElement>>('chatFeed');
+  private sanitizer = inject(DomSanitizer);
 
-  protected messages = signal<ChatMessage[]>([]);  
+  protected messages = signal<ChatMessage[]>([]);
   protected readonly levels = ['A2', 'B1', 'B2', 'C1'];
   protected readonly themes = ['Dark', 'Light', 'Purple', 'Ocean'];
   protected readonly focuses = ['Conversation', 'Grammar'];
@@ -49,6 +51,51 @@ export class TutorChat {
     });
   }
 
+  formatMessage(text: string): SafeHtml {
+    if (!text) return '';
+
+    let escaped = text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+
+    const parts = escaped.split(/\n?---\n?/);
+
+    const formatBlock = (block: string) =>
+      block
+        .replace(
+          /\*\*Correção:\*\*\s*(.*)/g,
+          '<div class="line-correction"><strong class="label-correction">Correção:</strong> <span class="text-correction">$1</span></div>'
+        )
+        .replace(
+          /\*\*Por quê:\*\*\s*(.*)/g,
+          '<div class="line-why"><strong class="label-why">Por quê:</strong> <span class="text-why">$1</span></div>'
+        )
+        .replace(
+          /\*\*Dica de gramática:\*\*\s*(.*)/g,
+          '<div class="line-grammar"><strong class="label-grammar">Dica de gramática:</strong> <span class="text-grammar">$1</span></div>'
+        )
+        .replace(
+          /\*\*Prática:\*\*\s*(.*)/g,
+          '<div class="line-practice"><strong class="label-practice">Prática:</strong> <span class="text-practice">$1</span></div>'
+        )
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>')
+        .replace(/<\/div>\n/g, '</div>')
+        .replace(/\n/g, '<br>');
+
+    let formatted = '';
+    if (parts.length > 1) {
+      formatted =
+        `<div class="correction-section">${formatBlock(parts[0].trim())}</div>` +
+        `<hr class="tutor-divider" />` +
+        `<div class="dialogue-section">${formatBlock(parts.slice(1).join('\n---\n').trim())}</div>`;
+    } else {
+      formatted = `<div class="dialogue-section">${formatBlock(parts[0].trim())}</div>`;
+    }
+    return this.sanitizer.bypassSecurityTrustHtml(formatted);
+  }
+
   protected startNewConversation(): void {
     this.conversationId.set(crypto.randomUUID());
     this.messages.set([]);
@@ -57,15 +104,15 @@ export class TutorChat {
     this.errorMessage.set('');
   }
 
-  protected selectLevel(level: string) : void {
+  protected selectLevel(level: string): void {
     this.selectedLevel.set(level);
   }
 
-  protected selectTheme(theme: string) : void {
+  protected selectTheme(theme: string): void {
     this.selectedTheme.set(theme);
   }
 
-  protected selectFocus(focus: string) : void {
+  protected selectFocus(focus: string): void {
     this.selectedFocus.set(focus);
   }
 
@@ -83,16 +130,16 @@ export class TutorChat {
     };
 
     this.messages.update((list) => [...list, userMsg]);
-    this.isLoading.set(true);    
-    this.errorMessage.set('');   
-     
-    const payload: TutorMessageRequest = { 
+    this.isLoading.set(true);
+    this.errorMessage.set('');
+
+    const payload: TutorMessageRequest = {
       message: text,
       level: this.selectedLevel(),
       focus: this.selectedFocus(),
       conversationId: this.conversationId(),
     };
-    
+
     this.tutorService.sendMessage(payload).subscribe({
       next: (res) => {
         const assistantMsg: ChatMessage = {
@@ -100,16 +147,16 @@ export class TutorChat {
           role: 'assistant',
           content: res.reply,
         };
-        
-        this.messages.update((list) => [...list, assistantMsg]);        
+
+        this.messages.update((list) => [...list, assistantMsg]);
         this.isLoading.set(false);
       },
       error: () => {
         this.errorMessage.set(
-          'Não foi possível falar com o tutor. Verifique se o backend e o Ollama estão rodando.'  
-        );     
+          'Não foi possível falar com o tutor. Verifique se o backend e o Ollama estão rodando.'
+        );
         this.isLoading.set(false);
-      }      
+      }
     });
     this.message = '';
   }
@@ -123,7 +170,7 @@ export class TutorChat {
 
     keyboardEvent.preventDefault();
 
-    if (this.isLoading() || !this.message.trim()){
+    if (this.isLoading() || !this.message.trim()) {
       return;
     }
 

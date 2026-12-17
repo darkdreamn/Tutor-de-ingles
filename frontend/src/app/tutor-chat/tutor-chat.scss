@@ -161,7 +161,7 @@ $ocean: (
         }
         &:only-child {
             border-radius: 16px;
-        }        
+        }
     }
 }
 
@@ -206,6 +206,58 @@ $ocean: (
         &:hover {
             background-color: var(--hover);
         }
+    }
+}
+
+::ng-deep .message-content {
+    line-height: 1.5;
+
+    .correction-section, 
+    .line-correction,
+    .line-why,
+    .line-grammar,
+    .line-practice {
+        margin-bottom: 4px;
+    }
+
+    .dialogue-section { 
+        color: inherit;
+    }
+
+    .tutor-divider {
+        border: none;
+        border-top: 1px solid rgba(169, 169, 169, 0.387);
+        margin: 20px 0;
+    }
+
+    .label-correction {
+        color: #4bfb24;
+        font-weight: 700;
+    }
+    .text-correction {
+        color: #adff9b;
+    }
+
+    .label-why {
+        color: #28d4ff;
+        font-weight: 700;
+    }
+    .text-why {
+        color: #9bebff;
+    }
+    .label-grammar {
+        color: #60a5fa;
+        font-weight: 700;
+    }
+    .text-grammar {
+        color: #bfdbfe;
+    }
+    .label-practice {
+        color: #f0fff6;
+        font-weight: 700;
+    }
+    .text-practice {
+        color: #d1d1d1;
     }
 }
 

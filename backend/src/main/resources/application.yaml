@@ -9,3 +9,4 @@ spring:
           model: gemma2:9b
           num-ctx: 4096
           temperature: 0.4
+          keep-alive: 30m
