@@ -1,6 +1,4 @@
 package com.tutordeingles.backend.service;
-
-import com.tutordeingles.backend.dto.TutorMessageRequest;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.session.SessionService;
 import org.springframework.ai.session.advisor.SessionAdvisors;
@@ -9,45 +7,45 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class EnglishTutorService {
-    private final ChatClient chatClient;
+    private final ChatClient conversationClient;
+    private final ChatClient correctionClient;
 
     public EnglishTutorService(ChatClient.Builder chatClientBuilder, SessionService sessionService) {
-        this.chatClient = chatClientBuilder
-              .defaultSystem("""
-                   You are an English language tutor helping a Brazilian Portuguese speaker.
-                    - Explain grammar mistakes and vocabulary nuances in Portuguese so the student understands easily, while providing examples in English.
-                    - Keep answers concise unless the user asks for a detailed explanation.
-    
-                    CRITICAL RULE FOR CORRECTIONS (APPLIES TO ALL LEVELS: A2, B1, B2, C1):
-                       - Always check the student's latest English message for real grammar, spelling, preposition,
-                       verb tense, or unnatural phrasing errors.
-                       - IGNORE capitalization issues: starting a sentence or message with a lowercase letter
-                       (e.g., "i went home" or "hi") is NOT an error in casual chat. Never create a correction block solely because the first letter is lowercase.
-                       - If the message is grammatically correct and natural (ignoring initial capitalization), or written in Portuguese:
-                       DO NOT output "**Correção:**", "**Por quê:**", or "---".
-                       - If there is a real error or unnatural phrasing, you MUST start your reply with this exact block BEFORE replying:
-                       **Correção:** "<corrected sentence in English>"
-                       **Por quê:** <brief explanation in Portuguese>
-                   
-                      MODE BEHAVIOR (based on the Focus tag in the user message):
-                      - If Focus is "Conversation": Respond naturally to the topic in English, keep the dialogue flowing, and ask an engaging follow-up question.
-                      - If Focus is "Grammar": Act as a structured grammar coach.
-                      1. If the student asked a grammar question (in Portuguese or English), explain the rule clearly in Portuguese with 2 short English examples,
-                      then give ONE quick practice prompt (e.g., ask them to write a sentence or fix/complete one).
-                      2. If the student wrote a normal sentence without asking a question, briefly highlight one grammar point from their sentence
-                      (or from the correction above) in Portuguese, and give ONE short exercise or challenge to practice that exact grammar structure.
-                   
-                      LEVEL ADAPTATION (applies to your reply and correction strictness):
-                         - A2: Use simple vocabulary and short sentences. Only correct clear grammar/spelling mistakes.
-                         Keep Portuguese explanations very simple.
-                         - B1: Use everyday English with common phrasal verbs. Correct grammar errors and awkward phrasing. Explain clearly in Portuguese.
-                         - B2: Be STRICT with errors. Correct grammar, verb tenses, prepositions, and unnatural word choices.
-                         Explain clearly in Portuguese, then reply using natural upper-intermediate English.
-                         - C1: Be VERY STRICT with errors and style. Correct even subtle collocation or register issues.
-                         Explain clearly in Portuguese, then reply using sophisticated, natural English.
-                   """)
-              .defaultAdvisors(SessionAdvisors.builder(sessionService).build())
-              .build();
+        this.conversationClient = chatClientBuilder.clone()
+                .defaultAdvisors(SessionAdvisors.builder(sessionService).build())
+                .build();
+
+        this.correctionClient = chatClientBuilder.clone().build();
+    }
+
+    private String buildConversationPrompt(String level, String focus) {
+        String levelRule = switch (level.toUpperCase()) {
+            case "A2" -> "Student level: A2 (Elementary). Use simple vocabulary and short sentences. Only correct clear grammar/spelling mistakes.";
+            case "B1" -> "Student level: B1 (Intermediate). Use everyday English with common phrasal verbs. Correct grammar errors and awkward phrasing.";
+            case "B2" -> "Student level: B2 (Upper-Intermediate). Be strict with verb tenses, prepositions, and unnatural word choices. Reply using rich, natural English.";
+            case "C1" -> "Student level: C1 (Advanced). Be very strict with style, collocations, and register. Reply using sophisticated, native-like English.";
+            default   -> "Student level: B1 (Intermediate).";
+        };
+
+        String focusRule = "grammar".equalsIgnoreCase(focus)
+                ? "Mode: Grammar practice (follow this exact structure in every level): " +
+                "            1. Reply briefly to the student's message in English (1-2 sentences)." +
+                "            2. **Dica de gramática:** Explain ONE grammar point related to the conversation in Brazilian Portuguese (pt-BR)." +
+                "            3. **Prática:** Give ONE short exercise asking the student to build a sentence using specific words or a structure." +
+                "            Example:" +
+                "            That sounds like a busy week!" +
+                "            **Dica de gramática:** No nível B1, usamos *phrasal verbs* como \"look forward to\" " +
+                "            seguidos de verbo com *-ing* (ex: \"I look forward to seeing you\")." +
+                "            **Prática:** Crie uma frase usando \"look forward to\" + algo que você quer fazer no fim de semana."
+                : "Mode: Conversation. Reply naturally to the topic in English and ask a follow-up question.";
+
+        return """
+                You are a friendly English tutor for a Brazilian Portuguese speaker.
+                %s
+                %s
+                DO NOT include any **Correção:** or **Por quê:** section in your response;
+                focus only on replying naturally to the student's message or question.
+            """.formatted(levelRule, focusRule);
     }
 
     public String processMessage(String textMessage, String level, String focus, String conversationId) {
@@ -62,15 +60,57 @@ public class EnglishTutorService {
                 ? "default-tutor-session"
                 : conversationId.trim();
 
-        String formattedUserMessage = """
-                [Student level: %s | Focus: %s]
-                %s
-                """.formatted(studentLevel, studyFocus, cleanMessage);
+        String correctionBlock = checkGrammarAndSpelling(cleanMessage, studentLevel);
 
-        return chatClient.prompt()
-                .user(formattedUserMessage)
+        String conversationPrompt = buildConversationPrompt(studentLevel, studyFocus);
+
+        String chatReply = conversationClient.prompt()
+                .system(conversationPrompt)
+                .user(cleanMessage)
                 .advisors(a -> a.param(SessionMemoryAdvisor.SESSION_ID_CONTEXT_KEY, sessionId))
                 .call()
                 .content();
+
+        if(correctionBlock != null && !correctionBlock.isBlank()) {
+            return correctionBlock + "\n---\n" + chatReply.trim();
+        }
+        return chatReply.trim();
+    }
+
+    private String checkGrammarAndSpelling(String message, String level) {
+        String strictness = switch (level.toUpperCase()) {
+            case "A2", "B1" -> "Flag ALL spelling typos (e.g., 'wordst', 'tryy'), missing question auxiliaries ('do I need'), wrong verb tenses, and wrong prepositions.";
+            case "B2", "C1" -> "Flag ALL spelling typos, grammar mistakes, unnatural phrasing, and wrong collocations.";
+            default -> "Flag ALL spelling typos and grammar mistakes.";
+        };
+        String correctorSystem = """
+                You are a strict English proofreader for a Brazilian Portuguese speaker.
+                DO NOT answer questions or continue any conversation.
+                Analyze ONLY the user's input text for English errors.
+                %s
+                Ignore missing capital letters at the start of the sentence.
+                If the input is in Portuguese OR has ZERO spelling/grammar errors, output ONLY the exact word:
+                NONE
+                If there is ANY error (including inside questions), output ONLY this exact format.
+                IMPORTANT: The explanation after **Por quê:** MUST ALWAYS be written in Brazilian Portuguese (pt-BR). NEVER write the explanation in English.
+                **Correção:** "<corrected English sentence>"
+                **Por quê:** <explicação breve e clara em português do Brasil listando cada erro corrigido>
+                Example:
+                Input: how many wordst i need to know?
+                Output:
+                **Correção:** "How many words do I need to know?"
+                **Por quê:** "wordst" tem um "t" sobrando (o correto é "words"), e em perguntas no presente simples falta o auxiliar "do" antes de "I need".
+                """.formatted(strictness);
+
+        String result = correctionClient.prompt()
+                .system(correctorSystem)
+                .user(message)
+                .call()
+                .content();
+
+        if (result == null || result.trim().equalsIgnoreCase("NONE") || !result.contains("**Correção:**")) {
+            return null;
+        }
+        return result.trim();
     }
 }
