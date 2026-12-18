@@ -21,7 +21,8 @@ public class EnglishTutorController {
                 request.message(),
                 request.level(),
                 request.focus(),
-                request.conversationId()
+                request.conversationId(),
+                request.lastTutorMessage()
         );
         return ResponseEntity.ok(new TutorMessageResponse(reply));
     }

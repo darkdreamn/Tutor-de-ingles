@@ -51,19 +51,19 @@ public class EnglishTutorService {
             """.formatted(levelRule, focusRule);
     }
 
-    public String processMessage(String textMessage, String level, String focus, String conversationId) {
+    public String processMessage(String textMessage, String level, String focus, String conversationId, String lastTutorMessage) {
         String cleanMessage = textMessage == null ? "" : textMessage.replace("\"", "").trim();
         if (cleanMessage.isEmpty() || !cleanMessage.matches(".*[a-zA-ZÀ-ÿ0-9].*")) {
             return "Não entendi a mensagem. Envie uma frase ou dúvida para praticarmos.";
         }
 
         String studentLevel = (level == null || level.isBlank()) ? "A2" : level.trim();
-        String studyFocus = (focus == null || focus.isBlank()) ? "grammar" : focus.trim();
+        String studyFocus = (focus == null || focus.isBlank()) ? "Conversation" : focus.trim();
         String sessionId = (conversationId == null || conversationId.isBlank())
                 ? "default-tutor-session"
                 : conversationId.trim();
 
-        String correctionBlock = checkGrammarAndSpelling(cleanMessage, studentLevel);
+        String correctionBlock = checkGrammarAndSpelling(cleanMessage, studentLevel, lastTutorMessage);
 
         String conversationPrompt = buildConversationPrompt(studentLevel, studyFocus);
 
@@ -74,13 +74,15 @@ public class EnglishTutorService {
                 .call()
                 .content();
 
+        String safeChatReply = chatReply == null ? "" : chatReply.trim();
+
         if(correctionBlock != null && !correctionBlock.isBlank()) {
-            return correctionBlock + "\n---\n" + chatReply.trim();
+            return correctionBlock + "\n---\n" + safeChatReply;
         }
-        return chatReply.trim();
+        return safeChatReply;
     }
 
-    private String checkGrammarAndSpelling(String message, String level) {
+    private String checkGrammarAndSpelling(String message, String level, String lastTutorMessage) {
         String explanationStyle = switch (level.toUpperCase()) {
             case "A2" -> "Use linguagem simples e direta em pt-BR, adequada para iniciante (A2).";
             case "B1" -> "Use linguagem clara e objetiva em pt-BR, adequada para nível intermediário (B1).";
@@ -111,9 +113,18 @@ public class EnglishTutorService {
             **Por quê:** <explicação em pt-BR>
             """.formatted(explanationStyle);
 
+        String sanitizedContext = (lastTutorMessage == null || lastTutorMessage.isBlank())
+                ? "None"
+                : lastTutorMessage.replace("\"", "").trim();
+
+        String userInput = """
+            Previous tutor message (context only): %s
+            Student's message to proofread: %s
+            """.formatted(sanitizedContext, message);
+
         String result = correctionClient.prompt()
                 .system(correctorSystem)
-                .user(message)
+                .user(userInput)
                 .call()
                 .content();
 

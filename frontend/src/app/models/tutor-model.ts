@@ -3,6 +3,7 @@ export interface TutorMessageRequest {
     level: string;
     focus: string;
     conversationId: string;
+    lastTutorMessage?: string;
 }
 
 export interface TutorMessageResponse {

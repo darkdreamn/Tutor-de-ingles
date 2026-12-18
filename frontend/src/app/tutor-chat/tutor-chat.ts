@@ -138,6 +138,7 @@ export class TutorChat {
       level: this.selectedLevel(),
       focus: this.selectedFocus(),
       conversationId: this.conversationId(),
+      lastTutorMessage: this.getLastTutorContext(),
     };
 
     this.tutorService.sendMessage(payload).subscribe({
@@ -175,5 +176,20 @@ export class TutorChat {
     }
 
     this.sendMessage();
+  }
+
+  private getLastTutorContext(): string | undefined {
+    const list = this.messages();
+
+    for (let i = list.length - 1; i >= 0; i--) {
+      const msg = list[i];
+      if (msg.role === 'assistant' && msg.content) {
+        const parts = msg.content.split('---');
+        const cleanContext = parts[parts.length - 1].trim();
+        return cleanContext || undefined;
+      }
+    }
+
+    return undefined;
   }
 }

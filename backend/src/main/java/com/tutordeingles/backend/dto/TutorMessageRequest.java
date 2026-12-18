@@ -4,5 +4,6 @@ public record TutorMessageRequest(
         String message,
         String level,
         String focus,
-        String conversationId
+        String conversationId,
+        String lastTutorMessage
 ) {}
