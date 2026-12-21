@@ -35,10 +35,10 @@
                 </div>
                 <div class="group-category">
                     <span class="group-label">Chat:</span>
-                    <div class="options">                      
+                    <div class="options">
                         <button type="button" [disabled]="isLoading()" (click)="startNewConversation()">
-                           New
-                        </button>                        
+                            New
+                        </button>
                     </div>
                 </div>
             </div>
@@ -61,9 +61,13 @@
 
                         <span class="role-label">
                             {{ msg.role === 'user'? 'You' : 'Tutor' }}
-                        </span>                        
+                        </span>
                         <div class="bubble-text message-content" [innerHTML]="formatMessage(msg.content)"></div>
                     </div>
+                    @if (msg.role === 'assistant') {
+                    <button type="button" class="audio-btn" (click)="playAudio(msg.content, 1.0)">Ouvir</button>
+                    <button type="button" class="audio-btn" (click)="playAudio(msg.content, 0.8)">0.8x</button>
+                    }
                 </div>
                 }
                 @if (isLoading()) {

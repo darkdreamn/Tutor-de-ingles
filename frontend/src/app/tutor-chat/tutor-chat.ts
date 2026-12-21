@@ -192,4 +192,18 @@ export class TutorChat {
 
     return undefined;
   }
+
+  protected playAudio(content: string, speed = 1.0): void {
+    this.tutorService.speak(content, speed).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        audio.onended = () => URL.revokeObjectURL(url);
+        audio.play();
+      },
+      error: () => {
+        this.errorMessage.set('Não foi possível gerar o áudio. Verifique se o kokoro TTS está rodando.');
+      }
+    })
+  }
 }

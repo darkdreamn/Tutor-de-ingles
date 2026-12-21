@@ -9,4 +9,12 @@ spring:
           model: gemma2:9b
           num-ctx: 4096
           temperature: 0.4
-          keep-alive: 30m
+          keep-alive: "30m"
+tutor:
+  tts:
+    base-url: http://127.0.0.1:8880
+    path: /v1/audio/speech
+    model: kokoro
+    voice: af_heart
+    response-format: wav
+    timeout-seconds: 30
