@@ -65,8 +65,22 @@
                         <div class="bubble-text message-content" [innerHTML]="formatMessage(msg.content)"></div>
                     </div>
                     @if (msg.role === 'assistant') {
-                    <button type="button" class="audio-btn" (click)="playAudio(msg.content, 1.0)">Ouvir</button>
-                    <button type="button" class="audio-btn" (click)="playAudio(msg.content, 0.8)">0.8x</button>
+                    <div class="audio-actions">
+                        <button type="button" class="audio-btn" (click)="playAudio(msg.content, 1.0)" title="ouvir"
+                            aria-label="Ouvir">      
+                            <svg width="30" height="30" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="lucide lucide-mic preview-icon">
+                                <path d="M12 19v3" />
+                                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                                <rect x="9" y="2" width="6" height="13" rx="3" />
+                            </svg>
+                        </button>
+                        <button type="button" class="audio-btn" (click)="playAudio(msg.content, 0.6)" title="ouvir"
+                            aria-label="Ouvir lento">
+                            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-snail preview-icon"><path d="M2 13a6 6 0 1 0 12 0 4 4 0 1 0-8 0 2 2 0 0 0 4 0"/><circle cx="10" cy="13" r="8"/><path d="M2 21h12c4.4 0 8-3.6 8-8V7a2 2 0 1 0-4 0v6"/><path d="m18 3 1.1 2.2"/><path d="m22 3-1.1 2.2"/></svg>
+                        </button>
+                    </div>
                     }
                 </div>
                 }

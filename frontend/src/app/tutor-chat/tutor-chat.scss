@@ -13,7 +13,9 @@ $dark: (
     title: #ababab,
     text-main: #f6f6f6,
     border: #8d8d8d,
-    base: #252525
+    base: #252525,
+    audio-bg: #b1d4ff,
+    audio-hover: #f6f6f6
 );
 
 $light: (
@@ -25,7 +27,9 @@ $light: (
     title: #6a6a6a,
     text-main: #1e1e1e,
     border: #e1e1e1,
-    base: #ffffff
+    base: #ffffff,
+    audio-bg: #939393,
+    audio-hover: #b3b3b3
 );
 
 $purple: (
@@ -37,7 +41,9 @@ $purple: (
     title: #b54dff,
     text-main: #f6f6f6,
     border: #a600d8,
-    base: #3e004d
+    base: #3e004d,
+    audio-bg: #f8d0ff,
+    audio-hover: #f7ebff
 );
 
 $ocean: (
@@ -49,7 +55,9 @@ $ocean: (
     title: #17aaff,
     text-main: #f6f6f6,
     border: #006cd8,
-    base: #003b65
+    base: #003b65,
+    audio-bg: #b1d4ff,
+    audio-hover: #c8e1ff
 );
 
 @mixin apply-theme($theme-map) {
@@ -62,6 +70,8 @@ $ocean: (
     --text-main: #{map.get($theme-map, "text-main")};
     --border: #{map.get($theme-map, "border")};
     --base: #{map.get($theme-map, "base")};
+    --audio-bg: #{map.get($theme-map, "audio-bg")};
+    --audio-hover: #{map.get($theme-map, "audio-hover")};
 }
 
 .tutor-container {
@@ -209,19 +219,21 @@ $ocean: (
     }
 }
 
-::ng-deep .message-content {
-    line-height: 1.5;
-
-    .correction-section, 
+:host ::ng-deep .message-content {
+    .correction-section {
+        border-radius: 8px;
+        padding: 0.5rem 0;
+        margin-bottom: 0.65rem;
+    }
     .line-correction,
     .line-why,
     .line-grammar,
     .line-practice {
-        margin-bottom: 4px;
-    }
+        margin-bottom: 0.35rem;
 
-    .dialogue-section { 
-        color: inherit;
+        &:last-child {
+            margin-bottom: 0;
+        }
     }
 
     .tutor-divider {
@@ -253,11 +265,14 @@ $ocean: (
         color: #bfdbfe;
     }
     .label-practice {
-        color: #f0fff6;
+        color: var(--correction-label);
         font-weight: 700;
     }
     .text-practice {
         color: #d1d1d1;
+    }
+    .dialogue-section {
+        line-height: 1.5;
     }
 }
 
@@ -308,11 +323,6 @@ $ocean: (
     background-color: var(--fourth);
     color: var(--text-main);
     border-bottom-left-radius: 4px;
-}
-
-.audio-btn {
-    height: 80px;
-    width: 80px;
 }
 
 .input-area {
@@ -404,5 +414,43 @@ $ocean: (
         white-space: pre-line;
         line-height: 1.6;
         color: #1e293b;
+    }
+}
+
+.audio-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin: 0.6rem 0 0 0.4rem;
+}
+
+.audio-btn {
+    height: 70px;
+    width: 70px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.3rem 0.7rem;
+    border-radius: 26px;
+    border: none;
+    background-color: var(--audio-bg);
+    color: var(--base);
+    cursor: pointer;
+    transition:
+        background 0.15s ease,
+        transform 0.1s ease,
+        opacity 0.15s ease;
+
+    svg {
+        display: block;
+    }
+
+    &:hover:not(:disabled) {
+        background-color: var(--audio-hover);
+    }
+
+    &:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
     }
 }
