@@ -101,6 +101,7 @@ public class EnglishTutorService {
             2. NEVER output a corrected sentence that is identical to the original text (ignoring case and punctuation).
             3. NEVER add conversational follow-ups, greetings, or questions.
             4. ALWAYS write the explanation after **Por quê:** in Brazilian Portuguese (pt-BR).
+            5. The "Correction:" field must contain ONLY the corrected sentence in ENGLISH.
 
             Example:
             Input: training einglish
