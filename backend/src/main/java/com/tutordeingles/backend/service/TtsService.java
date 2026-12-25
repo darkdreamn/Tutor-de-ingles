@@ -29,7 +29,7 @@ public class TtsService {
                         "input", englishText,
                         "voice", (voice == null || voice.isBlank()) ? "af_heart" : voice,
                         "speed", (speed == null) ? 1.0: speed,
-                        "response_format", "wav"
+                        "response_format", "mp3"
                 ))
                 .retrieve()
                 .body(byte[].class);

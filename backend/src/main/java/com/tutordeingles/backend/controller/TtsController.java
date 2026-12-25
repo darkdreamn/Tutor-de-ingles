@@ -18,7 +18,7 @@ public class TtsController {
         this.ttsService = ttsService;
     }
 
-    @PostMapping(value = "/tts", produces = "audio/wav")
+    @PostMapping(value = "/tts", produces = "audio/mpeg")
     public ResponseEntity<byte[]> speak(@RequestBody TtsRequest request) {
         byte[] audio = ttsService.synthesizeEnglishReply(
                 request.text(),
@@ -31,7 +31,7 @@ public class TtsController {
         }
 
         return ResponseEntity.ok()
-            .contentType(MediaType.parseMediaType("audio/wav"))
+            .contentType(MediaType.parseMediaType("audio/mpeg"))
             .body(audio);
     }
 }

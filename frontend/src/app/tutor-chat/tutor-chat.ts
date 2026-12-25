@@ -31,6 +31,14 @@ export class TutorChat {
   protected errorMessage = signal<string>('');
   protected isLoading = signal<boolean>(false);
   protected conversationId = signal<string>(crypto.randomUUID());
+  protected readonly voices = [
+    { id: 'af_sky', label: 'Sky' },
+    { id: 'af_heart', label: 'Heart' },
+    { id: 'am_echo', label: 'Echo' },
+    { id: 'am_liam', label: 'Liam' },
+    { id: 'af_aoede', label: 'Aoede' },
+  ];
+  protected selectedVoice = signal<string>('af_sky');
 
   constructor() {
     effect(() => {
@@ -193,8 +201,12 @@ export class TutorChat {
     return undefined;
   }
 
+  protected selectVoice(voice: string): void {
+    this.selectedVoice.set(voice);
+  }
+
   protected playAudio(content: string, speed = 1.0): void {
-    this.tutorService.speak(content, speed).subscribe({
+    this.tutorService.speak(content, speed, this.selectedVoice()).subscribe({
       next: (blob) => {
         const url = URL.createObjectURL(blob);
         const audio = new Audio(url);
@@ -202,8 +214,8 @@ export class TutorChat {
         audio.play();
       },
       error: () => {
-        this.errorMessage.set('Não foi possível gerar o áudio. Verifique se o kokoro TTS está rodando.');
-      }
-    })
+        this.errorMessage.set('Não foi possível gerar o áudio. Verifique se o Kokoro TTS está rodando.');
+      },
+    });
   }
 }

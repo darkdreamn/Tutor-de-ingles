@@ -32,13 +32,23 @@
                         </button>
                         }
                     </div>
-                </div>
+                </div>                
                 <div class="group-category">
                     <span class="group-label">Chat:</span>
                     <div class="options">
                         <button type="button" [disabled]="isLoading()" (click)="startNewConversation()">
                             New
                         </button>
+                    </div>
+                </div>
+                <div class="group-category">
+                    <span class="group-label">Voices:</span>
+                    <div class="options">
+                        @for (voice of voices; track voice.id) {
+                            <button type="button" [class.active]="selectedVoice() === voice.id" (click)="selectVoice(voice.id)">
+                                {{voice.label}}
+                            </button>
+                        }
                     </div>
                 </div>
             </div>

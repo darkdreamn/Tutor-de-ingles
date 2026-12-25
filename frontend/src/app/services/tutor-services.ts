@@ -14,14 +14,10 @@ export class TutorService {
         return this.http.post<TutorMessageResponse>(this.apiUrl, payLoad);
     }
 
-    speak(text: string, speed = 1.0): Observable<Blob> {
+    speak(text: string, speed = 1.0, voice = 'af_sky'): Observable<Blob> {
         return this.http.post(
             'http://localhost:8080/api/tutor/tts',
-            { text, voice: 'af_sky', speed },
-            // { text, voice: 'am_echo', speed },
-            // { text, voice: 'am_liam', speed },
-            // { text, voice: 'af_aoede', speed },
-            // { text, voice: 'af_heart', speed },
+            { text, voice, speed },
             { responseType: 'blob' }
         );
     }
